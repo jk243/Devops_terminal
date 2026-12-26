@@ -16,8 +16,8 @@ def client(tmp_path, monkeypatch):
 
 def test_home(client):
     response = client.get("/")
-    assert response.status_code == 200
-
+    assert response.status_code == 999
+  
 
 def test_submit(client):
     response = client.post(
