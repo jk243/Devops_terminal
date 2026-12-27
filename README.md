@@ -50,7 +50,8 @@ Submissions:
 http://localhost:5000/submissions
 
 ## Jenkins
-The Jenkins pipeline builds and tests the portal, pushes both a commit-tagged image and
-`latest` to Docker Hub, then deploys it with Docker Compose. Add a Jenkins username/password
-credential with ID `dockerhub-credentials`; use your Docker Hub username and an access token
-as the password. The Docker Hub repository must be named `assignment-submission-portal`.
+The Jenkins pipeline builds and tests the portal, pushes both a build-number-tagged image
+and `latest` to Docker Hub, then deploys it with Docker Compose. Add a Jenkins
+username/password credential with ID `dockerhub-credentials`; use your Docker Hub username
+and an access token as the password. The Docker Hub repository must be named
+`assignment-submission-portal`.

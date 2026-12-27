@@ -59,16 +59,19 @@ pipeline {
                 )]) {
                     bat '''
                         @echo off
-                        for /f %%i in ('git rev-parse --short=7 HEAD') do set SHA=%%i
-
-                        docker tag %IMAGE% %DOCKER_USER%/assignment-submission-portal:%SHA%
-                        docker tag %IMAGE% %DOCKER_USER%/assignment-submission-portal:latest
-
                         echo %DOCKER_TOKEN% | docker login -u %DOCKER_USER% --password-stdin
 
                         if errorlevel 1 exit /b 1
 
-                        docker push %DOCKER_USER%/assignment-submission-portal:%SHA%
+                        docker tag %IMAGE% %DOCKER_USER%/assignment-submission-portal:build-%BUILD_NUMBER%
+
+                        if errorlevel 1 exit /b 1
+
+                        docker tag %IMAGE% %DOCKER_USER%/assignment-submission-portal:latest
+
+                        if errorlevel 1 exit /b 1
+
+                        docker push %DOCKER_USER%/assignment-submission-portal:build-%BUILD_NUMBER%
 
                         if errorlevel 1 exit /b 1
 
