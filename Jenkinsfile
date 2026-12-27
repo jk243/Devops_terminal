@@ -2,6 +2,14 @@
 pipeline {
     agent any
 
+    parameters {
+        booleanParam(
+            name: 'PUBLISH_TO_DOCKERHUB',
+            defaultValue: false,
+            description: 'Push the built image to Docker Hub (requires dockerhub-credentials).'
+        )
+    }
+
     environment {
         IMAGE = "assignment-portal:${BUILD_NUMBER}"
     }
@@ -51,6 +59,9 @@ pipeline {
         }
 
         stage('Push to Docker Hub') {
+            when {
+                expression { params.PUBLISH_TO_DOCKERHUB }
+            }
             steps {
                 withCredentials([usernamePassword(
                     credentialsId: 'dockerhub-credentials',
