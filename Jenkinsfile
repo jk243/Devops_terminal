@@ -10,36 +10,36 @@ pipeline {
 
         stage('Docker Version') {
             steps {
-                sh 'docker version'
-                sh 'docker compose version'
+                bat 'docker version'
+                bat 'docker compose version'
             }
         }
 
         stage('Build') {
             steps {
-                sh 'docker build -t ${IMAGE} .'
+                bat 'docker build -t %IMAGE% .'
             }
         }
 
         stage('Test with Docker') {
             steps {
-                sh '''
-                    mkdir -p test-results
+                bat '''
+                    if not exist test-results mkdir test-results
 
-                    docker run --rm \
-                      -v "$WORKSPACE/test-results:/test-results" \
-                      ${IMAGE} \
-                      python -m pytest tests -v \
+                    docker run --rm ^
+                      -v "%WORKSPACE%\\test-results:/test-results" ^
+                      %IMAGE% ^
+                      python -m pytest tests -v ^
                       --junitxml=/test-results/docker-results.xml
+
+                    if errorlevel 1 exit /b 1
                 '''
             }
         }
 
         stage('Test with Compose') {
             steps {
-                sh '''
-                    docker compose run --rm tests
-                '''
+                bat 'docker compose run --rm tests'
             }
         }
 
@@ -57,17 +57,19 @@ pipeline {
                     usernameVariable: 'DOCKER_USER',
                     passwordVariable: 'DOCKER_TOKEN'
                 )]) {
-                    sh '''
-                        SHA=$(git rev-parse --short=7 HEAD)
+                    bat '''
+                        @echo off
+                        for /f %%i in ('git rev-parse --short=7 HEAD') do set SHA=%%i
 
-                        docker tag ${IMAGE} \
-                          ${DOCKER_USER}/assignment-submission-portal:${SHA}
+                        docker tag %IMAGE% %DOCKER_USER%/assignment-submission-portal:%SHA%
 
-                        echo "$DOCKER_TOKEN" | docker login \
-                          -u "$DOCKER_USER" --password-stdin
+                        echo %DOCKER_TOKEN% | docker login -u %DOCKER_USER% --password-stdin
 
-                        docker push \
-                          ${DOCKER_USER}/assignment-submission-portal:${SHA}
+                        if errorlevel 1 exit /b 1
+
+                        docker push %DOCKER_USER%/assignment-submission-portal:%SHA%
+
+                        if errorlevel 1 exit /b 1
 
                         docker logout
                     '''
@@ -77,16 +79,14 @@ pipeline {
 
         stage('Deploy') {
             steps {
-                sh '''
-                    docker compose up -d --build
-                '''
+                bat 'docker compose up -d --build'
             }
         }
     }
 
     post {
         always {
-            sh 'docker compose rm -f -s tests || true'
+            bat 'docker compose rm -f -s tests || exit /b 0'
 
             archiveArtifacts artifacts: 'test-results/*.xml',
                              allowEmptyArchive: true
